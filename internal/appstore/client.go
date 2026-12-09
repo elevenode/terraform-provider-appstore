@@ -654,22 +654,15 @@ func (e GenericOpenAPIError) Model() interface{} {
 	return e.model
 }
 
-// format error message using title and detail when model implements rfc7807
+// formatErrorMessage appends App Store Connect's error codes and details to the HTTP status.
 func formatErrorMessage(status string, v interface{}) string {
-	str := ""
-	metaValue := reflect.ValueOf(v).Elem()
-
-	if metaValue.Kind() == reflect.Struct {
-		field := metaValue.FieldByName("Title")
-		if field != (reflect.Value{}) {
-			str = fmt.Sprintf("%s", field.Interface())
-		}
-
-		field = metaValue.FieldByName("Detail")
-		if field != (reflect.Value{}) {
-			str = fmt.Sprintf("%s (%s)", str, field.Interface())
-		}
+	response, ok := v.(*ErrorResponse)
+	if !ok || len(response.Errors) == 0 {
+		return status
 	}
-
-	return strings.TrimSpace(fmt.Sprintf("%s %s", status, str))
+	details := make([]string, 0, len(response.Errors))
+	for _, e := range response.Errors {
+		details = append(details, fmt.Sprintf("%s: %s (%s)", e.Code, e.Title, e.Detail))
+	}
+	return fmt.Sprintf("%s: %s", status, strings.Join(details, "; "))
 }
