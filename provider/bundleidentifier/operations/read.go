@@ -14,9 +14,14 @@ func Read(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
 
 	id := d.Get("id").(string)
 
-	resp, _, err := client.BundleIdsAPI.BundleIdsGetInstance(context.Background(), id).Execute()
+	resp, httpResp, err := client.BundleIdsAPI.BundleIdsGetInstance(ctx, id).Execute()
 
 	if err != nil {
+		// Deleted outside Terraform: drop it from state so it is recreated.
+		if isNotFound(httpResp) {
+			d.SetId("")
+			return nil
+		}
 		return diag.FromErr(err)
 	}
 

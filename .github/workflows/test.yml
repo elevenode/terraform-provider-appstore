@@ -8,11 +8,6 @@ on:
   schedule:
     - cron: '0 2 * * *'
 
-env:
-  APPSTORE_KEY: ${{ secrets.APPSTORE_KEY }}
-  APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
-  APPSTORE_KEY_ISSUER_ID: ${{ secrets.APPSTORE_KEY_ISSUER_ID }}
-
 jobs:
   unit-test:
     name: Unit Test
@@ -52,6 +47,11 @@ jobs:
   Test:
     runs-on: ubuntu-latest
     if: github.actor != 'dependabot[bot]'
+    # Secrets are scoped to the jobs that call App Store Connect.
+    env:
+      APPSTORE_KEY: ${{ secrets.APPSTORE_KEY }}
+      APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      APPSTORE_KEY_ISSUER_ID: ${{ secrets.APPSTORE_KEY_ISSUER_ID }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

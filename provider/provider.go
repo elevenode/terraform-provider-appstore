@@ -19,6 +19,7 @@ func Provider() *schema.Provider {
 				Description: "App Store API Key. You can set this via `APPSTORE_KEY` environment variable.",
 				Type:        schema.TypeString,
 				Optional:    true,
+				Sensitive:   true,
 				DefaultFunc: schema.EnvDefaultFunc("APPSTORE_KEY", ""),
 			},
 			"appstore_key_id": {
@@ -53,7 +54,7 @@ func Provider() *schema.Provider {
 				diags = append(diags, diag.Diagnostic{
 					Severity: diag.Error,
 					Summary:  "`appstore_key` value cannot be an empty string",
-					Detail:   "set the token value in the provider configuration or via the APPSTORE_KEY environment variable",
+					Detail:   "set the key value in the provider configuration or via the APPSTORE_KEY environment variable",
 				})
 			}
 
@@ -61,15 +62,15 @@ func Provider() *schema.Provider {
 				diags = append(diags, diag.Diagnostic{
 					Severity: diag.Error,
 					Summary:  "`appstore_key_id` value cannot be an empty string",
-					Detail:   "set the token value in the provider configuration or via the APPSTORE_KEY_ID environment variable",
+					Detail:   "set the key id in the provider configuration or via the APPSTORE_KEY_ID environment variable",
 				})
 			}
 
 			if appstoreKeyIssuerId == "" {
 				diags = append(diags, diag.Diagnostic{
 					Severity: diag.Error,
-					Summary:  "`appstore_issuer_id` value cannot be an empty string",
-					Detail:   "set the token value in the provider configuration or via the APPSTORE_KEY_ISSUER_ID environment variable",
+					Summary:  "`appstore_key_issuer_id` value cannot be an empty string",
+					Detail:   "set the issuer id in the provider configuration or via the APPSTORE_KEY_ISSUER_ID environment variable",
 				})
 			}
 
@@ -77,13 +78,17 @@ func Provider() *schema.Provider {
 				return nil, diags
 			}
 
-			token, err := appstore.GenerateToken(appstoreKey, appstoreKeyId, appstoreKeyIssuerId)
-
-			if err != nil || *token == "" {
-				return nil, diag.FromErr(err)
+			// The token source signs a fresh 20-minute JWT whenever the current one
+			// is about to expire, so long applies keep working.
+			tokenSource, err := appstore.NewTokenSource(appstoreKey, appstoreKeyId, appstoreKeyIssuerId)
+			if err != nil {
+				return nil, diag.Errorf("invalid App Store Connect API key: %s", err)
+			}
+			if _, err := tokenSource.Token(); err != nil {
+				return nil, diag.Errorf("signing App Store Connect token: %s", err)
 			}
 
-			configuration := appstore.NewConfiguration(*token)
+			configuration := appstore.NewConfigurationWithTokenSource(tokenSource)
 
 			client := appstore.NewAPIClient(configuration)
 

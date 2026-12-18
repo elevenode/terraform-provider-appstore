@@ -22,7 +22,7 @@ func Create(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics
 	}
 	request := NewProfileCreateRequest(name, _type, bundleIdentifierId, certificateIds)
 
-	resp, _, err := client.ProfilesAPI.ProfilesCreateInstance(context.Background()).ProfileCreateRequest(request).Execute()
+	resp, _, err := client.ProfilesAPI.ProfilesCreateInstance(ctx).ProfileCreateRequest(request).Execute()
 
 	if err != nil {
 		return diag.FromErr(err)
@@ -50,7 +50,7 @@ func Create(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics
 	}
 	var newCertificateIds []string
 	for _, certificate := range relationships.GetCertificates().Data {
-		certificateIds = append(certificateIds, certificate.GetId())
+		newCertificateIds = append(newCertificateIds, certificate.GetId())
 	}
 	if err := d.Set("certificate_ids", newCertificateIds); err != nil {
 		diags = append(diags, diag.FromErr(err)...)

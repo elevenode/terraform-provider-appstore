@@ -32,6 +32,6 @@ provider "appstore" {
 
 ### Optional
 
-- `appstore_key` (String) App Store API Key. You can set this via `APPSTORE_KEY` environment variable.
+- `appstore_key` (String, Sensitive) App Store API Key. You can set this via `APPSTORE_KEY` environment variable.
 - `appstore_key_id` (String) App Store API Key ID. You can set this via `APPSTORE_KEY_ID` environment variable.
 - `appstore_key_issuer_id` (String) App Store Issuer ID. You can set this via `APPSTORE_KEY_ISSUER_ID` environment variable.

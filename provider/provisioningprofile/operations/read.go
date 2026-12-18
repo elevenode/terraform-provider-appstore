@@ -14,9 +14,14 @@ func Read(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics {
 
 	id := d.Get("id").(string)
 
-	resp, _, err := client.ProfilesAPI.ProfilesGetInstance(context.Background(), id).Include([]string{"bundleId", "certificates"}).Execute()
+	resp, httpResp, err := client.ProfilesAPI.ProfilesGetInstance(ctx, id).Include([]string{"bundleId", "certificates"}).Execute()
 
 	if err != nil {
+		// Deleted or expired outside Terraform: drop it from state so it is recreated.
+		if isNotFound(httpResp) {
+			d.SetId("")
+			return nil
+		}
 		return diag.FromErr(err)
 	}
 
