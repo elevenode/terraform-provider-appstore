@@ -19,7 +19,7 @@ func Create(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics
 
 	request := NewBundleIdCreateRequest(name, platform, identifier)
 
-	resp, _, err := client.BundleIdsAPI.BundleIdsCreateInstance(context.Background()).BundleIdCreateRequest(request).Execute()
+	resp, _, err := client.BundleIdsAPI.BundleIdsCreateInstance(ctx).BundleIdCreateRequest(request).Execute()
 
 	if err != nil {
 		return diag.FromErr(err)
@@ -32,9 +32,10 @@ func Create(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics
 	var newCapabilities []any
 	for _, capability := range capabilities {
 		request := NewBundleIdCapabilityRequest(capability.(string), data.GetId())
-		resp, _, err := client.BundleIdCapabilitiesAPI.BundleIdCapabilitiesCreateInstance(context.Background()).BundleIdCapabilityCreateRequest(request).Execute()
+		resp, _, err := client.BundleIdCapabilitiesAPI.BundleIdCapabilitiesCreateInstance(ctx).BundleIdCapabilityCreateRequest(request).Execute()
 		if err != nil {
 			diags = append(diags, diag.FromErr(err)...)
+			continue
 		}
 		newCapabilities = append(newCapabilities, resp.GetData().Attributes.GetCapabilityType())
 	}

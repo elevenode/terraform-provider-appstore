@@ -13,9 +13,9 @@ func Delete(ctx context.Context, d *schema.ResourceData, m any) diag.Diagnostics
 
 	id := d.Get("id").(string)
 
-	_, err := client.BundleIdsAPI.BundleIdsDeleteInstance(context.Background(), id).Execute()
+	httpResp, err := client.BundleIdsAPI.BundleIdsDeleteInstance(ctx, id).Execute()
 
-	if err != nil {
+	if err != nil && !isNotFound(httpResp) {
 		return diag.FromErr(err)
 	}
 
