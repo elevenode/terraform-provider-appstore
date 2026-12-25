@@ -10,7 +10,7 @@ provider "appstore" { }
 
 resource "appstore_bundle_identifier" "this" {
   name       = "Terraform Test Bundle Identifier"
-  identifier = "com.terraform.test.workflow"
+  identifier = "com.elevenode.test.workflow"
   capabilities = ["APPLE_ID_AUTH"]
 }
 
