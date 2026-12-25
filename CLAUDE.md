@@ -39,7 +39,7 @@ docs/                            # Auto-generated provider documentation
   test/main.tf                   # Integration test Terraform config
 ```
 
-The folded integration tests read `KEY_DATA`/`KEY_ID`/`ISSUER_ID`; CI maps these from the existing `APPSTORE_KEY`/`APPSTORE_KEY_ID`/`APPSTORE_KEY_ISSUER_ID` secrets (same App Store Connect key). They also rely on one fixed distribution certificate (`64A2UF5HD4`) existing in the account.
+The folded integration tests read `KEY_DATA`/`KEY_ID`/`ISSUER_ID`; CI maps these from the existing `APPSTORE_KEY`/`APPSTORE_KEY_ID`/`APPSTORE_KEY_ISSUER_ID` secrets (same App Store Connect key). They also rely on one fixed distribution certificate (`4XCGTCVKZ7`, the EleveNode LLC team's distribution certificate) existing in the account.
 
 ## Key Commands
 
