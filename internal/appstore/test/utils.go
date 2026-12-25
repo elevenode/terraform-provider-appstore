@@ -14,7 +14,7 @@ import (
 // Certificates cannot be created via the API (they require a CSR), so this is
 // the one fixed reference the integration tests rely on. Everything else the
 // tests need (bundle IDs, capabilities, profiles) is created and deleted per run.
-const distributionCertID = "64A2UF5HD4"
+const distributionCertID = "4XCGTCVKZ7"
 
 var apiClient = GetClient()
 

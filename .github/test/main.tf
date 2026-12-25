@@ -18,9 +18,13 @@ resource "appstore_provisioning_profile" "this" {
   name       = "Terraform Test Provisioning Profile"
   bundle_identifier_id = appstore_bundle_identifier.this.id
   type = "IOS_APP_STORE"
-  certificate_ids = ["64A2UF5HD4"]
+  certificate_ids = [data.appstore_certificate.by_id.id]
 }
 
-data "appstore_certificate" "this" {
-  serial_number = "6AB7A99542D0D58517914E6EA8119579"
+data "appstore_certificate" "by_id" {
+  id = "4XCGTCVKZ7"
+}
+
+data "appstore_certificate" "by_serial_number" {
+  serial_number = data.appstore_certificate.by_id.serial_number
 }
